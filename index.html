@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แผนพอร์ตการลงทุนระยะยาว — Dime! DCA Strategy</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+  :root {
+    --bg:#0f1117;--surface:#1a1d27;--surface2:#242836;--border:#2e3345;
+    --text:#e4e6f0;--text-dim:#8b8fa3;
+    --accent:#6c5ce7;--accent2:#00cec9;--accent3:#fd79a8;--accent4:#fdcb6e;--accent5:#55efc4;
+    --green:#00b894;--red:#e17055;--blue:#74b9ff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Noto Sans Thai','Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;-webkit-font-smoothing:antialiased}
+  .container{max-width:1100px;margin:0 auto;padding:24px 20px}
+  .header{text-align:center;padding:48px 0 32px;border-bottom:1px solid var(--border);margin-bottom:40px}
+  .header h1{font-size:28px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+  .header p{color:var(--text-dim);font-size:14px}
+  .badge{display:inline-block;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 14px;font-size:12px;color:var(--accent2);margin-top:12px}
+  .tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;margin-bottom:32px;border-bottom:1px solid var(--border)}
+  .tab{padding:10px 16px;border:none;background:transparent;color:var(--text-dim);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--accent2);border-bottom-color:var(--accent2)}
+  .section{display:none;animation:fadeIn .3s ease}.section.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  h2{font-size:22px;font-weight:700;margin-bottom:16px;color:var(--text)}
+  h3{font-size:17px;font-weight:600;margin:24px 0 12px;color:var(--accent2)}
+  h4{font-size:14px;font-weight:600;margin:16px 0 8px;color:var(--accent4)}
+  p,li{font-size:14px;line-height:1.8;color:var(--text);margin-bottom:8px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px}
+  .card-accent{border-left:3px solid var(--accent)}
+  .card-warn{border-left:3px solid var(--accent4);background:rgba(253,203,110,0.04)}
+  .card-info{border-left:3px solid var(--accent2);background:rgba(0,206,201,0.04)}
+  .card-hot{border-left:3px solid var(--accent3);background:rgba(253,121,168,0.04)}
+  .table-wrap{overflow-x:auto;margin:16px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:var(--surface2);color:var(--accent2);font-weight:600;padding:10px 12px;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap}
+  td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+  tr:hover td{background:rgba(108,92,231,0.05)}
+  .bar-chart{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+  .bar-row{display:flex;align-items:center;gap:10px}
+  .bar-label{width:130px;font-size:12px;color:var(--text-dim);text-align:right;flex-shrink:0}
+  .bar-track{flex:1;height:24px;background:var(--surface2);border-radius:4px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:600;color:#fff;transition:width .6s ease}
+  .bar-val{width:45px;font-size:12px;font-weight:600;text-align:right;flex-shrink:0}
+  .c1{background:linear-gradient(90deg,#6c5ce7,#a29bfe)}
+  .c2{background:linear-gradient(90deg,#00cec9,#81ecec)}
+  .c3{background:linear-gradient(90deg,#fd79a8,#fab1a0)}
+  .c4{background:linear-gradient(90deg,#fdcb6e,#ffeaa7)}
+  .c5{background:linear-gradient(90deg,#55efc4,#00b894)}
+  .c6{background:linear-gradient(90deg,#74b9ff,#0984e3)}
+  .c7{background:linear-gradient(90deg,#e17055,#d63031)}
+  .c8{background:linear-gradient(90deg,#888780,#B4B2A9)}
+  .c9{background:linear-gradient(90deg,#636e72,#b2bec3)}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:500;margin-right:4px}
+  .tag-thb{background:rgba(0,206,201,0.15);color:var(--accent2)}
+  .tag-usd{background:rgba(108,92,231,0.15);color:#a29bfe}
+  .tag-tax{background:rgba(253,203,110,0.15);color:var(--accent4)}
+  .tag-drx{background:rgba(253,121,168,0.15);color:var(--accent3)}
+  ul{padding-left:20px;margin:8px 0 16px}li{margin-bottom:4px}
+  .disclaimer{margin-top:48px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--text-dim);line-height:1.6}
+  .highlight{color:var(--accent2);font-weight:600}
+  .highlight2{color:var(--accent3);font-weight:600}
+  .highlight3{color:var(--accent4);font-weight:600}
+  .phase-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .phase-num{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#fff;flex-shrink:0}
+  .phase-title{font-size:18px;font-weight:700}
+  .phase-sub{font-size:13px;color:var(--text-dim)}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>📊 แผนพอร์ตการลงทุนระยะยาว 10+ ปี</h1>
+    <p>กลยุทธ์ DCA ผ่าน Dime! สำหรับนักลงทุนไทยอายุ 27 ปี — ความเสี่ยงระดับกลาง</p>
+    <span class="badge">ข้อมูล ณ มีนาคม 2026 — ไม่ถือเป็นคำแนะนำการลงทุน</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="overview">ภาพรวม</button>
+    <button class="tab" data-tab="strategy">กลยุทธ์หลัก</button>
+    <button class="tab" data-tab="tax">ภาษี & DRx</button>
+    <button class="tab" data-tab="phase1">27-30 ปี</button>
+    <button class="tab" data-tab="phase2">31-33 ปี</button>
+    <button class="tab" data-tab="phase3">34-36 ปี</button>
+    <button class="tab" data-tab="phase4">37-40 ปี</button>
+    <button class="tab" data-tab="phase5">41-45 ปี</button>
+    <button class="tab" data-tab="phase6">>45 ปี</button>
+    <button class="tab" data-tab="rebalance">Rebalance</button>
+  </div>
+
+  <!-- ===== OVERVIEW ===== -->
+  <div class="section active" id="overview">
+    <h2>Master Allocation Table</h2>
+    <div class="card card-info">
+      <h3 style="margin-top:0">หลักการออกแบบ</h3>
+      <p>พอร์ตนี้ออกแบบมาให้ <span class="highlight">aggressive ตอนอายุน้อย → ค่อยๆ defensive ขึ้นตามอายุ</span> โดยยึดหลัก 3 เสา: (1) ใช้ <span class="highlight2">DRx / DR</span> เป็น core เพื่อยกเว้น Capital Gains tax (2) ใช้ <span class="highlight">VT เป็นแกนหลัก</span> แทน VOO+VXUS เพื่อลด overlap (3) เริ่ม RMF เมื่อฐานภาษี ≥20% คุ้มค่า ไม่ใช่ตั้งแต่ต้น</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Asset Class</th><th>27-30</th><th>31-33</th><th>34-36</th><th>37-40</th><th>41-45</th><th>>45</th></tr>
+        <tr><td>DRx Nasdaq (QQQM19)</td><td><strong>40%</strong></td><td>20%</td><td>10%</td><td>5%</td><td>0%</td><td>0%</td></tr>
+        <tr><td>DRx World (VT03)</td><td><strong>25%</strong></td><td>25%</td><td>25%</td><td>20%</td><td>15%</td><td>15%</td></tr>
+        <tr><td>Dividend (SCHD via Dime!)</td><td>0%</td><td>5%</td><td>10%</td><td>10%</td><td>10%</td><td>10%</td></tr>
+        <tr><td>Thai Equity / REIT</td><td>10%</td><td>10%</td><td>10%</td><td>10%</td><td>10%</td><td>10%</td></tr>
+        <tr><td>RMF / Thai ESG / SSF</td><td><strong>0%</strong></td><td><strong>15%</strong></td><td>15%</td><td>15%</td><td>20%</td><td>20%</td></tr>
+        <tr><td>Gold (Dime! / GLDM)</td><td>10%</td><td>10%</td><td>10%</td><td>10%</td><td>10%</td><td>10%</td></tr>
+        <tr><td>Bonds (BND / FIF)</td><td>5%</td><td>10%</td><td>15%</td><td>25%</td><td>30%</td><td>30%</td></tr>
+        <tr><td>Cash / FCD</td><td>10%</td><td>5%</td><td>5%</td><td>5%</td><td>5%</td><td>5%</td></tr>
+        <tr style="background:var(--surface2);font-weight:700"><td>Equity-like</td><td>75%</td><td>60%</td><td>55%</td><td>45%</td><td>35%</td><td>35%</td></tr>
+        <tr style="background:var(--surface2);font-weight:700"><td>Defensive</td><td>25%</td><td>40%</td><td>45%</td><td>55%</td><td>65%</td><td>65%</td></tr>
+      </table>
+    </div>
+    <p style="font-size:12px;color:var(--text-dim)">* DRx = Depositary Receipt ที่ซื้อขายในตลาด SET ด้วยเงินบาท — Capital Gains ได้รับยกเว้นภาษี | RMF เริ่มเมื่อฐานภาษี ≥20%</p>
+
+    <h3>Dime! Platform</h3>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <tr><th>สินทรัพย์</th><th>สกุลเงิน</th><th>ค่าธรรมเนียม</th><th>หมายเหตุ</th></tr>
+          <tr><td>หุ้นสหรัฐฯ (Fractional)</td><td><span class="tag tag-usd">USD</span><span class="tag tag-thb">THB</span></td><td>ฟรี 1 ครั้ง/เดือน → 0.15%</td><td>เริ่ม 50 ฿, DCA auto, W-8BEN ฟรี</td></tr>
+          <tr><td>หุ้นไทย / DR / DRx</td><td><span class="tag tag-thb">THB</span></td><td>ฟรี 1 ครั้ง/เดือน</td><td>ผ่าน KKP Securities — รวม DR ที่อ้างอิง ETF ต่างประเทศ</td></tr>
+          <tr><td>กองทุนรวม (1,700+ กอง)</td><td><span class="tag tag-thb">THB</span></td><td>ตามอัตรา บลจ.</td><td>รวม RMF, SSF, Thai ESG, FIF</td></tr>
+          <tr><td>ทองคำ 99.99%</td><td><span class="tag tag-thb">THB</span><span class="tag tag-usd">USD</span></td><td>ฟรี</td><td>เริ่ม 100 ฿</td></tr>
+          <tr><td>หุ้นกู้</td><td><span class="tag tag-thb">THB</span></td><td>ตามผู้ออก</td><td>คัดสรรโดย Kiatnakin Phatra</td></tr>
+          <tr><td>Dime! Save / FCD</td><td><span class="tag tag-thb">THB</span><span class="tag tag-usd">USD</span></td><td>—</td><td>ดอกเบี้ย THB สูงสุด 3% | USD สูงสุด 5%</td></tr>
+        </table>
+      </div>
+      <p style="font-size:12px;color:var(--text-dim)">* Dime! Fan (39 ฿/เดือน) → ฟรีค่าคอมฯ 5 ครั้ง/เดือน — แนะนำเมื่อ DCA > 1 ตัว/เดือน</p>
+    </div>
+  </div>
+
+  <!-- ===== STRATEGY ===== -->
+  <div class="section" id="strategy">
+    <h2>กลยุทธ์หลัก</h2>
+
+    <div class="card card-hot">
+      <h3 style="margin-top:0;color:var(--accent3)">กลยุทธ์ DRx — ลงทุนต่างประเทศ ยกเว้น Capital Gains Tax</h3>
+      <p><strong>DR (Depositary Receipt)</strong> คือตราสารที่จดทะเบียนในตลาด SET อ้างอิงหุ้น/ETF ต่างประเทศ ซื้อขายเป็นเงินบาท — <span class="highlight2">กำไรจากการขาย DR ได้รับยกเว้นภาษี Capital Gains เช่นเดียวกับหุ้นไทย</span> ซึ่งต่างจากการลงทุนตรงในหุ้นสหรัฐฯ ที่กำไรเมื่อ remit กลับไทยอาจเสียภาษี 5-35%</p>
+      <h4>DR ที่เกี่ยวข้องกับพอร์ตนี้</h4>
+      <div class="table-wrap">
+        <table>
+          <tr><th>DR Ticker (SET)</th><th>อ้างอิง</th><th>ทำไมใช้</th><th>ข้อควรระวัง</th></tr>
+          <tr><td><span class="tag tag-drx">QQQM19</span></td><td>QQQM (Nasdaq-100 ETF)</td><td>Growth core ช่วง 27-36 ปี — CG tax-free</td><td>สภาพคล่อง DR อาจต่ำกว่าตลาดสหรัฐฯ / อาจมี premium/discount</td></tr>
+          <tr><td><span class="tag tag-drx">VT03</span></td><td>VT (Vanguard Total World Stock ETF)</td><td>หุ้นโลก 10,000+ ตัวในตัวเดียว — ไม่ต้องถือ VOO+VXUS แยกกัน</td><td>เช็คสภาพคล่องและ spread ก่อนซื้อ</td></tr>
+          <tr><td><span class="tag tag-drx">SP50001</span></td><td>S&P 500 ETF</td><td>ทางเลือกถ้าต้องการ US-only core</td><td>ทับซ้อนกับ VT ~60%</td></tr>
+        </table>
+      </div>
+      <p style="margin-top:12px"><strong>ทำไม VT แทน VOO + VXUS?</strong> VT ถือหุ้นกว่า 10,000 ตัวทั่วโลก (รวม US ~60% + ต่างประเทศ ~40%) ด้วย TER 0.06% เพียงตัวเดียว ทำให้ไม่ต้อง rebalance ระหว่าง VOO กับ VXUS ลดความทับซ้อน (overlap) และลดจำนวนรายการซื้อขาย = ประหยัดค่าธรรมเนียม</p>
+      <p style="margin-top:8px"><strong>Net Return Advantage ของ DRx:</strong> เปรียบเทียบกำไร 100,000 ฿ จากหุ้นต่างประเทศ — ซื้อตรงผ่าน Dime! (offshore) อาจเสียภาษี 15-20% เมื่อ remit = เหลือ ~80,000-85,000 ฿ | ซื้อผ่าน DR ใน SET = เหลือ 100,000 ฿ เต็ม → ต่างกัน 15-20% ในระยะยาวจะ compound เป็นมูลค่ามหาศาล</p>
+    </div>
+
+    <div class="card card-accent">
+      <h3 style="margin-top:0">Core-Satellite Structure</h3>
+      <p><strong style="color:var(--accent)">Core (70-80% ของพอร์ต):</strong> DRx (VT03 + QQQM19) + กองทุน FIF + RMF — เป็นตราสาร/กองทุนที่จดทะเบียนในไทย ทำให้ Capital Gains ยกเว้นภาษี</p>
+      <p><strong style="color:var(--accent)">Satellite (20-30%):</strong> SCHD ผ่าน Dime! (fractional shares) + ทอง Dime! — ลงทุนตรงเพื่อ TER ต่ำสุดและสภาพคล่องสูง โดยวางแผนไม่ remit กำไรกลับไทยในระยะสั้น</p>
+    </div>
+
+    <div class="card card-warn">
+      <h3 style="margin-top:0;color:var(--accent4)">RMF Trigger — เมื่อไหร่ควรเริ่ม?</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>รายได้พึงประเมิน (ปี)</th><th>ฐานภาษี</th><th>RMF 100K ฿ → ได้คืน</th><th>คุ้มค่า?</th></tr>
+          <tr><td>0 – 150,000 ฿</td><td>ยกเว้น</td><td>0 ฿</td><td style="color:var(--red)">ไม่คุ้ม</td></tr>
+          <tr><td>150,001 – 300,000 ฿</td><td>5%</td><td>5,000 ฿</td><td style="color:var(--red)">ไม่คุ้ม</td></tr>
+          <tr><td>300,001 – 500,000 ฿</td><td>10%</td><td>10,000 ฿</td><td style="color:var(--accent4)">พิจารณา</td></tr>
+          <tr><td>500,001 – 750,000 ฿</td><td>15%</td><td>15,000 ฿</td><td style="color:var(--accent4)">พิจารณา</td></tr>
+          <tr><td>750,001 – 1,000,000 ฿</td><td>20%</td><td>20,000 ฿</td><td style="color:var(--green)">คุ้มค่า ✓</td></tr>
+          <tr><td>1,000,001+ ฿</td><td>25-35%</td><td>25,000-35,000 ฿</td><td style="color:var(--green)">ต้องทำ ✓</td></tr>
+        </table>
+      </div>
+      <p style="margin-top:8px"><strong>Rule of Thumb:</strong> เริ่ม RMF เมื่อฐานภาษี <span class="highlight2">≥ 20%</span> — ช่วง 27-30 ปี ฐานภาษียังต่ำ (10-15%) เงินไป DCA ใน DRx จะ compound ได้มากกว่าภาษีที่ประหยัดได้</p>
+    </div>
+  </div>
+
+  <!-- ===== TAX ===== -->
+  <div class="section" id="tax">
+    <h2>ภาษี & กลยุทธ์ DRx</h2>
+
+    <div class="card card-hot">
+      <h3 style="margin-top:0;color:var(--accent3)">Grace Period 2 ปี — ข้อเสนอใหม่จากกรมสรรพากร</h3>
+      <p>ตั้งแต่ปี 2024 รายได้ต่างประเทศที่นำเข้าไทยต้องเสียภาษี แต่ในปี 2025 กรมสรรพากรเสนอ <span class="highlight2">Grace Period: ยกเว้นภาษีหากนำรายได้เข้าไทยภายใน 1-2 ปีปฏิทินหลังปีที่ได้รับรายได้</span></p>
+      <p style="margin-top:8px">เช่น รายได้ปี 2025 นำเข้าไทยภายในปี 2026 → <span class="highlight">อาจได้รับยกเว้นภาษี</span> ถ้านำเข้าหลังจากนั้นจะเสียภาษีตามปกติ ข้อเสนอนี้ต้องผ่าน Cabinet + Council of State ก่อนมีผลบังคับใช้</p>
+      <h4>ผลกระทบต่อพอร์ตนี้</h4>
+      <ul>
+        <li><strong>SCHD ผ่าน Dime! (ลงทุนตรง):</strong> ถ้า Grace Period ผ่าน → สามารถ remit กำไรกลับไทยภายใน 1-2 ปีได้โดยไม่เสียภาษี เพิ่มความยืดหยุ่นในการใช้เงิน</li>
+        <li><strong>DRx (VT03, QQQM19):</strong> ไม่ได้รับผลกระทบ — CG ยกเว้นภาษีอยู่แล้วเพราะเป็นหลักทรัพย์ในตลาด SET</li>
+        <li><strong>กลยุทธ์เดิมยังใช้ได้:</strong> แม้ Grace Period ผ่าน การใช้ DRx เป็น core ยังดีกว่าเพราะไม่ต้องรอระยะเวลาใดๆ</li>
+      </ul>
+      <p style="font-size:12px;color:var(--text-dim);margin-top:8px">* รายได้ก่อน 1 ม.ค. 2024 ยังคงได้รับยกเว้นภาษีไม่ว่านำเข้าเมื่อใด | สถานะ Grace Period ณ มี.ค. 2026: อยู่ระหว่างพิจารณา</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">เปรียบเทียบภาษี: DRx vs ลงทุนตรง vs FIF</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>มิติ</th><th>DRx (SET)</th><th>ลงทุนตรง (Dime! offshore)</th><th>FIF (กองทุนไทย)</th></tr>
+          <tr><td>Capital Gains Tax</td><td style="color:var(--green)"><strong>ยกเว้น</strong></td><td style="color:var(--red)">เสียภาษีเมื่อ remit (5-35%)</td><td style="color:var(--green)"><strong>ยกเว้น</strong></td></tr>
+          <tr><td>Dividend WHT</td><td>15% (หักโดยสหรัฐฯ)</td><td>15% (W-8BEN ผ่าน Dime!)</td><td>ฝังใน NAV (ไม่เห็นชัด)</td></tr>
+          <tr><td>สกุลเงินซื้อขาย</td><td><span class="tag tag-thb">THB</span></td><td><span class="tag tag-usd">USD</span> / <span class="tag tag-thb">THB</span></td><td><span class="tag tag-thb">THB</span></td></tr>
+          <tr><td>TER / ค่าบริหาร</td><td>ETF TER + DR fee (~0.1-0.5%)</td><td>ETF TER เท่านั้น (ต่ำสุด)</td><td>Feeder Fund TER (~0.5-1.5%)</td></tr>
+          <tr><td>สภาพคล่อง</td><td>ปานกลาง (ขึ้นกับ DR)</td><td>สูงมาก (ตลาดสหรัฐฯ)</td><td>T+1 ถึง T+3</td></tr>
+          <tr><td>Fractional shares</td><td>ไม่ได้ (ซื้อเป็นหน่วย)</td><td>ได้ (เริ่ม 50 ฿)</td><td>ได้ (เริ่ม 1 ฿)</td></tr>
+          <tr><td>Remit risk</td><td style="color:var(--green)"><strong>ไม่มี</strong></td><td style="color:var(--red)">มี</td><td style="color:var(--green)"><strong>ไม่มี</strong></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card card-accent">
+      <h3 style="margin-top:0">Tax-Efficient Priority Order</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>#</th><th>Instrument</th><th>ประโยชน์ทางภาษี</th><th>เริ่มเมื่อ</th></tr>
+          <tr><td>1</td><td>DRx (VT03, QQQM19)</td><td>CG ยกเว้นภาษี + ซื้อขายเป็น THB</td><td>ทุกช่วงอายุ — Core</td></tr>
+          <tr><td>2</td><td>RMF (S&P500/Global)</td><td>ลดหย่อน 30% สูงสุด 500K ฿ + CG ยกเว้น</td><td>ฐานภาษี ≥20% (~อายุ 31+)</td></tr>
+          <tr><td>3</td><td>Thai ESG Fund</td><td>ลดหย่อนเพิ่ม 300K ฿ แยกจาก RMF</td><td>ฐานภาษี ≥20%</td></tr>
+          <tr><td>4</td><td>FIF (Feeder Fund)</td><td>CG ยกเว้นภาษี</td><td>เสริมเมื่อ DRx สภาพคล่องไม่พอ</td></tr>
+          <tr><td>5</td><td>SCHD ผ่าน Dime! (ตรง)</td><td>TER ต่ำสุด + Fractional</td><td>Satellite — ไม่ remit ระยะสั้น</td></tr>
+          <tr><td>6</td><td>ทอง Dime!</td><td>ไม่มีค่าธรรมเนียม</td><td>ทุกช่วงอายุ</td></tr>
+          <tr><td>7</td><td>FCD (USD savings)</td><td>ดอกเบี้ย 5% + พักกำไร</td><td>ทุกช่วง — war chest</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PHASE 1: 27-30 ===== -->
+  <div class="section" id="phase1">
+    <div class="phase-header">
+      <div class="phase-num">1</div>
+      <div><div class="phase-title">อายุ 27–30 ปี — Aggressive Accumulation</div><div class="phase-sub">DCA 5,000–10,000 ฿/เดือน | Equity 75% | RMF 0%</div></div>
+    </div>
+    <div class="card card-info">
+      <h3 style="margin-top:0">เหตุผลเชิงกลยุทธ์</h3>
+      <p>มีเวลา 30+ ปี — <span class="highlight">maximize compounding ด้วย growth assets</span> ฐานภาษียังต่ำ (10-15%) จึงยังไม่คุ้มค่าลง RMF (ล็อค 28 ปี ได้คืนแค่ 1,000-1,500 ฿ ต่อ 10,000 ฿) เงินก้อนเดียวกันไป DCA ใน DRx Nasdaq จะ compound ได้มากกว่าหลายเท่า ใช้ <span class="highlight2">QQQM19 (DR Nasdaq)</span> เป็น growth engine + <span class="highlight2">VT03 (DR World)</span> เป็น global core ทั้งคู่ CG tax-free</p>
+    </div>
+    <h3>สัดส่วนการลงทุน</h3>
+    <div class="bar-chart">
+      <div class="bar-row"><span class="bar-label">DRx Nasdaq (QQQM19)</span><div class="bar-track"><div class="bar-fill c1" style="width:40%">40%</div></div><span class="bar-val" style="color:#a29bfe">40%</span></div>
+      <div class="bar-row"><span class="bar-label">DRx World (VT03)</span><div class="bar-track"><div class="bar-fill c2" style="width:25%">25%</div></div><span class="bar-val" style="color:#81ecec">25%</span></div>
+      <div class="bar-row"><span class="bar-label">Thai Eq / REIT</span><div class="bar-track"><div class="bar-fill c5" style="width:10%">10%</div></div><span class="bar-val" style="color:#55efc4">10%</span></div>
+      <div class="bar-row"><span class="bar-label">Gold (Dime!)</span><div class="bar-track"><div class="bar-fill c4" style="width:10%">10%</div></div><span class="bar-val" style="color:#fdcb6e">10%</span></div>
+      <div class="bar-row"><span class="bar-label">Bonds</span><div class="bar-track"><div class="bar-fill c8" style="width:5%">5%</div></div><span class="bar-val" style="color:#B4B2A9">5%</span></div>
+      <div class="bar-row"><span class="bar-label">Cash / FCD</span><div class="bar-track"><div class="bar-fill c9" style="width:10%">10%</div></div><span class="bar-val" style="color:#636e72">10%</span></div>
+    </div>
+    <h3>ตัวอย่าง DCA 8,000 ฿/เดือน</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>สินทรัพย์</th><th>จำนวน</th><th>ตัวอย่าง</th><th>สกุลเงิน</th><th>ทำไม</th></tr>
+        <tr><td>DRx Nasdaq</td><td>3,200 ฿</td><td><span class="tag tag-drx">QQQM19</span> ซื้อในตลาด SET</td><td><span class="tag tag-thb">THB</span></td><td>Nasdaq-100, CG tax-free, ซื้อเป็นบาท</td></tr>
+        <tr><td>DRx World</td><td>2,000 ฿</td><td><span class="tag tag-drx">VT03</span> ซื้อในตลาด SET</td><td><span class="tag tag-thb">THB</span></td><td>หุ้นโลก 10,000+ ตัว, CG tax-free</td></tr>
+        <tr><td>Thai Eq / REIT</td><td>800 ฿</td><td><strong>KT-SET50-A</strong> / <strong>FTREIT</strong></td><td><span class="tag tag-thb">THB</span></td><td>Currency anchor, SET CG tax-free</td></tr>
+        <tr><td>Gold</td><td>800 ฿</td><td><strong>ทอง 99.99% Dime!</strong></td><td><span class="tag tag-thb">THB</span></td><td>ฟรีค่าธรรมเนียม, hedge</td></tr>
+        <tr><td>Bonds</td><td>400 ฿</td><td><strong>SCBSFF</strong> (Short-term FI)</td><td><span class="tag tag-thb">THB</span></td><td>Buffer ยามตลาดร่วง</td></tr>
+        <tr><td>Cash</td><td>800 ฿</td><td><strong>FCD</strong> (USD 5%) + <strong>Dime! Save</strong> (THB 3%)</td><td><span class="tag tag-usd">USD</span><span class="tag tag-thb">THB</span></td><td>War chest + ดอกเบี้ยสูง</td></tr>
+      </table>
+    </div>
+    <div class="card card-warn">
+      <h4 style="margin-top:0">💡 Tips</h4>
+      <ul>
+        <li>DRx ซื้อขายในตลาด SET → ใช้ฟรีคอมฯ หุ้นไทย 1 ครั้ง/เดือนของ Dime! ได้</li>
+        <li>เช็คสภาพคล่อง (volume) และ spread ของ DR ก่อนซื้อ — ถ้า spread กว้างเกินไป พิจารณาใช้ FIF แทน</li>
+        <li>แลก THB → USD เก็บใน FCD ช่วงบาทแข็ง (< 33 THB/USD) เพื่อรอจังหวะ</li>
+        <li>ช่วงนี้ยังไม่ต้อง Dime! Fan — DCA แค่ 2 ตัว (DR + ทอง) ใช้ฟรีคอมฯ พอ</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== PHASE 2: 31-33 ===== -->
+  <div class="section" id="phase2">
+    <div class="phase-header">
+      <div class="phase-num">2</div>
+      <div><div class="phase-title">อายุ 31–33 ปี — RMF Ramp-up + Dividend</div><div class="phase-sub">DCA 10,000–15,000 ฿/เดือน | Equity 60% | RMF 15%</div></div>
+    </div>
+    <div class="card card-info">
+      <h3 style="margin-top:0">เหตุผลเชิงกลยุทธ์</h3>
+      <p>รายได้โต ฐานภาษี 20%+ → <span class="highlight">RMF คุ้มค่าแล้ว เริ่ม 15% ทันที</span> QQQM19 ลดเหลือ 20% + เริ่ม SCHD 5% (dividend quality) ผ่าน Dime! fractional VT03 คงที่ 25% เป็น global core ที่เสถียร Bonds เพิ่มเป็น 10%</p>
+    </div>
+    <h3>สัดส่วนการลงทุน</h3>
+    <div class="bar-chart">
+      <div class="bar-row"><span class="bar-label">DRx Nasdaq (QQQM19)</span><div class="bar-track"><div class="bar-fill c1" style="width:20%">20%</div></div><span class="bar-val" style="color:#a29bfe">20%</span></div>
+      <div class="bar-row"><span class="bar-label">DRx World (VT03)</span><div class="bar-track"><div class="bar-fill c2" style="width:25%">25%</div></div><span class="bar-val" style="color:#81ecec">25%</span></div>
+      <div class="bar-row"><span class="bar-label">Dividend (SCHD)</span><div class="bar-track"><div class="bar-fill c3" style="width:5%"></div></div><span class="bar-val" style="color:#fd79a8">5%</span></div>
+      <div class="bar-row"><span class="bar-label">Thai Eq / REIT</span><div class="bar-track"><div class="bar-fill c5" style="width:10%">10%</div></div><span class="bar-val" style="color:#55efc4">10%</span></div>
+      <div class="bar-row"><span class="bar-label">RMF / Thai ESG</span><div class="bar-track"><div class="bar-fill c6" style="width:15%">15%</div></div><span class="bar-val" style="color:#74b9ff">15%</span></div>
+      <div class="bar-row"><span class="bar-label">Gold</span><div class="bar-track"><div class="bar-fill c4" style="width:10%">10%</div></div><span class="bar-val" style="color:#fdcb6e">10%</span></div>
+      <div class="bar-row"><span class="bar-label">Bonds</span><div class="bar-track"><div class="bar-fill c8" style="width:10%">10%</div></div><span class="bar-val" style="color:#B4B2A9">10%</span></div>
+      <div class="bar-row"><span class="bar-label">Cash / FCD</span><div class="bar-track"><div class="bar-fill c9" style="width:5%">5%</div></div><span class="bar-val" style="color:#636e72">5%</span></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>สิ่งที่เพิ่ม</th><th>ตัวอย่าง</th><th>เหตุผล</th></tr>
+        <tr><td>SCHD</td><td><strong>SCHD</strong> Fractional via Dime! (TER 0.06%)</td><td>Quality dividend growers, low vol</td></tr>
+        <tr><td>RMF</td><td><strong>SCBS&P500RMF</strong> / <strong>K-US500X-RMF</strong></td><td>ลดหย่อนภาษี + S&P500 exposure</td></tr>
+        <tr><td>Thai ESG</td><td><strong>SCBTM</strong> / <strong>K-TNZ-ThaiESG</strong></td><td>ลดหย่อนเพิ่ม 300K ฿ (ถึง 2026)</td></tr>
+      </table>
+    </div>
+    <div class="card card-warn">
+      <h4 style="margin-top:0">💡 Tips</h4>
+      <ul>
+        <li>พิจารณา <strong>Dime! Fan</strong> — ตอนนี้ DCA สหรัฐฯ (SCHD) + หุ้นไทย/DR หลายตัว คุ้มค่าทันที</li>
+        <li>RMF ช่วงนี้เลือกกองหุ้น (S&P500) — ยังมีเวลา 22+ ปีก่อนอายุ 55</li>
+        <li>เริ่มนับ 5 ปี RMF ตอนนี้ → ครบเงื่อนไขตอนอายุ 36</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== PHASE 3: 34-36 ===== -->
+  <div class="section" id="phase3">
+    <div class="phase-header">
+      <div class="phase-num">3</div>
+      <div><div class="phase-title">อายุ 34–36 ปี — Quality Transition</div><div class="phase-sub">DCA 15,000–20,000 ฿/เดือน | Equity 55% | Bonds 15%</div></div>
+    </div>
+    <div class="card card-info">
+      <h3 style="margin-top:0">เหตุผลเชิงกลยุทธ์</h3>
+      <p>ภาระค่าใช้จ่ายเพิ่ม — <span class="highlight">ลด growth เพิ่ม quality + bonds</span> QQQM19 ลดเหลือ 10%, SCHD เพิ่มเป็น 10%, Bonds 15% ทอง 10% คงอยู่สม่ำเสมอเป็น portfolio insurance</p>
+    </div>
+    <h3>สัดส่วนการลงทุน</h3>
+    <div class="bar-chart">
+      <div class="bar-row"><span class="bar-label">DRx Nasdaq (QQQM19)</span><div class="bar-track"><div class="bar-fill c1" style="width:10%">10%</div></div><span class="bar-val" style="color:#a29bfe">10%</span></div>
+      <div class="bar-row"><span class="bar-label">DRx World (VT03)</span><div class="bar-track"><div class="bar-fill c2" style="width:25%">25%</div></div><span class="bar-val" style="color:#81ecec">25%</span></div>
+      <div class="bar-row"><span class="bar-label">Dividend (SCHD)</span><div class="bar-track"><div class="bar-fill c3" style="width:10%">10%</div></div><span class="bar-val" style="color:#fd79a8">10%</span></div>
+      <div class="bar-row"><span class="bar-label">Thai Eq / REIT</span><div class="bar-track"><div class="bar-fill c5" style="width:10%">10%</div></div><span class="bar-val" style="color:#55efc4">10%</span></div>
+      <div class="bar-row"><span class="bar-label">RMF / Thai ESG</span><div class="bar-track"><div class="bar-fill c6" style="width:15%">15%</div></div><span class="bar-val" style="color:#74b9ff">15%</span></div>
+      <div class="bar-row"><span class="bar-label">Gold</span><div class="bar-track"><div class="bar-fill c4" style="width:10%">10%</div></div><span class="bar-val" style="color:#fdcb6e">10%</span></div>
+      <div class="bar-row"><span class="bar-label">Bonds</span><div class="bar-track"><div class="bar-fill c8" style="width:15%">15%</div></div><span class="bar-val" style="color:#B4B2A9">15%</span></div>
+      <div class="bar-row"><span class="bar-label">Cash / FCD</span><div class="bar-track"><div class="bar-fill c9" style="width:5%">5%</div></div><span class="bar-val" style="color:#636e72">5%</span></div>
+    </div>
+  </div>
+
+  <!-- ===== PHASE 4: 37-40 ===== -->
+  <div class="section" id="phase4">
+    <div class="phase-header">
+      <div class="phase-num">4</div>
+      <div><div class="phase-title">อายุ 37–40 ปี — Wealth Preservation</div><div class="phase-sub">DCA 20,000–25,000 ฿/เดือน | Equity 45% | Bonds 25%</div></div>
+    </div>
+    <div class="card card-info">
+      <h3 style="margin-top:0">เหตุผลเชิงกลยุทธ์</h3>
+      <p>รายได้สูง → <span class="highlight">RMF เต็มสิทธิ์ (500K ฿/ปี)</span> QQQM19 ลดเหลือ 5% (phase out) VT03 ลดเป็น 20% Bonds เพิ่ม 25% เริ่มย้าย RMF จากหุ้น → ตราสารหนี้ภายใน wrapper (switch ไม่เสียภาษี)</p>
+    </div>
+    <h3>สัดส่วนการลงทุน</h3>
+    <div class="bar-chart">
+      <div class="bar-row"><span class="bar-label">DRx Nasdaq (QQQM19)</span><div class="bar-track"><div class="bar-fill c1" style="width:5%"></div></div><span class="bar-val" style="color:#a29bfe">5%</span></div>
+      <div class="bar-row"><span class="bar-label">DRx World (VT03)</span><div class="bar-track"><div class="bar-fill c2" style="width:20%">20%</div></div><span class="bar-val" style="color:#81ecec">20%</span></div>
+      <div class="bar-row"><span class="bar-label">Dividend (SCHD)</span><div class="bar-track"><div class="bar-fill c3" style="width:10%">10%</div></div><span class="bar-val" style="color:#fd79a8">10%</span></div>
+      <div class="bar-row"><span class="bar-label">Thai Eq / REIT</span><div class="bar-track"><div class="bar-fill c5" style="width:10%">10%</div></div><span class="bar-val" style="color:#55efc4">10%</span></div>
+      <div class="bar-row"><span class="bar-label">RMF / Thai ESG</span><div class="bar-track"><div class="bar-fill c6" style="width:15%">15%</div></div><span class="bar-val" style="color:#74b9ff">15%</span></div>
+      <div class="bar-row"><span class="bar-label">Gold</span><div class="bar-track"><div class="bar-fill c4" style="width:10%">10%</div></div><span class="bar-val" style="color:#fdcb6e">10%</span></div>
+      <div class="bar-row"><span class="bar-label">Bonds</span><div class="bar-track"><div class="bar-fill c8" style="width:25%">25%</div></div><span class="bar-val" style="color:#B4B2A9">25%</span></div>
+      <div class="bar-row"><span class="bar-label">Cash / FCD</span><div class="bar-track"><div class="bar-fill c9" style="width:5%">5%</div></div><span class="bar-val" style="color:#636e72">5%</span></div>
+    </div>
+    <div class="card card-warn">
+      <h4 style="margin-top:0">💡 RMF Sub-Allocation</h4>
+      <div class="table-wrap">
+        <table>
+          <tr><th>RMF ภายใน</th><th>31-33</th><th>34-36</th><th>37-40</th></tr>
+          <tr><td>RMF หุ้น (S&P500/Global)</td><td>100%</td><td>70%</td><td>50%</td></tr>
+          <tr><td>RMF ตราสารหนี้</td><td>0%</td><td>30%</td><td>50%</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PHASE 5: 41-45 ===== -->
+  <div class="section" id="phase5">
+    <div class="phase-header">
+      <div class="phase-num">5</div>
+      <div><div class="phase-title">อายุ 41–45 ปี — Pre-Retirement</div><div class="phase-sub">DCA 25,000–30,000 ฿/เดือน | Equity 35% | Bonds 30%</div></div>
+    </div>
+    <div class="card card-info">
+      <h3 style="margin-top:0">เหตุผลเชิงกลยุทธ์</h3>
+      <p><span class="highlight">ปกป้องทุนสำคัญกว่าเติบโต</span> QQQM19 ออกจากพอร์ต VT03 15% + SCHD 10% ชนะเงินเฟ้อ RMF เพิ่ม 20% (ส่วนใหญ่ตราสารหนี้) ใกล้อายุ 55</p>
+    </div>
+    <h3>สัดส่วนการลงทุน</h3>
+    <div class="bar-chart">
+      <div class="bar-row"><span class="bar-label">DRx World (VT03)</span><div class="bar-track"><div class="bar-fill c2" style="width:15%">15%</div></div><span class="bar-val" style="color:#81ecec">15%</span></div>
+      <div class="bar-row"><span class="bar-label">Dividend (SCHD)</span><div class="bar-track"><div class="bar-fill c3" style="width:10%">10%</div></div><span class="bar-val" style="color:#fd79a8">10%</span></div>
+      <div class="bar-row"><span class="bar-label">Thai Eq / REIT</span><div class="bar-track"><div class="bar-fill c5" style="width:10%">10%</div></div><span class="bar-val" style="color:#55efc4">10%</span></div>
+      <div class="bar-row"><span class="bar-label">RMF / Thai ESG</span><div class="bar-track"><div class="bar-fill c6" style="width:20%">20%</div></div><span class="bar-val" style="color:#74b9ff">20%</span></div>
+      <div class="bar-row"><span class="bar-label">Gold</span><div class="bar-track"><div class="bar-fill c4" style="width:10%">10%</div></div><span class="bar-val" style="color:#fdcb6e">10%</span></div>
+      <div class="bar-row"><span class="bar-label">Bonds</span><div class="bar-track"><div class="bar-fill c8" style="width:30%">30%</div></div><span class="bar-val" style="color:#B4B2A9">30%</span></div>
+      <div class="bar-row"><span class="bar-label">Cash / FCD</span><div class="bar-track"><div class="bar-fill c9" style="width:5%">5%</div></div><span class="bar-val" style="color:#636e72">5%</span></div>
+    </div>
+  </div>
+
+  <!-- ===== PHASE 6: >45 ===== -->
+  <div class="section" id="phase6">
+    <div class="phase-header">
+      <div class="phase-num">6</div>
+      <div><div class="phase-title">อายุ >45 ปี — Income & Distribution</div><div class="phase-sub">DCA 25,000–30,000 ฿/เดือน | Equity 35% | Bonds 30%</div></div>
+    </div>
+    <div class="card card-info">
+      <h3 style="margin-top:0">เหตุผลเชิงกลยุทธ์</h3>
+      <p>โหมดเตรียมเกษียณ — <span class="highlight">สร้างกระแสเงินสด</span> จาก SCHD + REIT + Bonds หุ้นยังมี 25% (VT03+SCHD) ชนะเงินเฟ้อ RMF 20% ใกล้ครบอายุ 55 → Bucket Strategy</p>
+    </div>
+    <h3>สัดส่วน (เหมือนช่วง 41-45)</h3>
+    <p>สัดส่วนเหมือนช่วงก่อนหน้า — เน้นรักษาเสถียรภาพและเตรียมพร้อมสำหรับ distribution phase</p>
+    <div class="card card-warn">
+      <h4 style="margin-top:0">💡 Bucket Strategy</h4>
+      <ul>
+        <li><strong>Bucket 1 (1-3 ปี):</strong> เงินสด + ตราสารหนี้ระยะสั้น — สภาพคล่องสูงสุด</li>
+        <li><strong>Bucket 2 (3-7 ปี):</strong> ตราสารหนี้ระยะกลาง + REIT — ผลตอบแทนสม่ำเสมอ</li>
+        <li><strong>Bucket 3 (7+ ปี):</strong> หุ้น + ทอง — ชนะเงินเฟ้อระยะยาว</li>
+      </ul>
+      <p style="margin-top:8px">อายุ 55 = ไถ่ถอน RMF ได้ไม่เสียภาษี (ครบ 5 ปี) → โอนเข้า Bucket ที่เหมาะสม</p>
+    </div>
+  </div>
+
+  <!-- ===== REBALANCE ===== -->
+  <div class="section" id="rebalance">
+    <h2>Rebalancing & Scaling</h2>
+    <div class="card card-accent">
+      <h3 style="margin-top:0">กฎ Rebalance</h3>
+      <p><strong style="color:var(--accent2)">Trigger-based:</strong> เมื่อสินทรัพย์ใดเบี่ยงเบน > ±5% จากเป้า หรือทุก 6 เดือน</p>
+      <p><strong style="color:var(--accent2)">DCA Rebalance:</strong> ใช้เงินงวดใหม่ซื้อสินทรัพย์ที่ต่ำกว่าเป้า แทนการขาย</p>
+      <p><strong style="color:var(--accent2)">RMF Switch:</strong> สลับ RMF หุ้น ↔ RMF ตราสารหนี้ โดยไม่เสียภาษี</p>
+      <p><strong style="color:var(--accent2)">FCD Buffer:</strong> ขาย SCHD ผ่าน Dime! → พักใน FCD → ซื้อสินทรัพย์อื่น (ไม่ถือเป็น remit)</p>
+      <p><strong style="color:var(--accent2)">DRx Advantage:</strong> ขาย DR ในตลาด SET ได้ทันที ไม่มีภาระภาษี CG และไม่มี remit risk</p>
+    </div>
+
+    <h3>Scaling Strategy</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>รายได้เพิ่ม/เดือน</th><th>จัดสรรส่วนที่เพิ่ม</th><th>Dime! Tip</th></tr>
+        <tr><td>+2,000–5,000 ฿</td><td>เพิ่ม DRx (VT03/QQQM19) ถ้ายังไม่ถึง tax threshold หรือเริ่ม RMF ถ้า ≥20%</td><td>ใช้ฟรีคอมฯ 1 ครั้ง/เดือน</td></tr>
+        <tr><td>+5,000–10,000 ฿</td><td>เติม RMF เต็มสิทธิ์ → เพิ่ม SCHD / Bonds</td><td>สมัคร Dime! Fan (39 ฿/เดือน)</td></tr>
+        <tr><td>+10,000–20,000 ฿</td><td>Max RMF + กระจาย Bonds/REIT ตามอายุ</td><td>ใช้ FCD จังหวะ THB แข็ง</td></tr>
+      </table>
+    </div>
+
+    <h3>Annual Checklist</h3>
+    <div class="card">
+      <ul>
+        <li>ตรวจฐานภาษี — ถึง 20% แล้วหรือยัง? ถ้าถึงเริ่ม/เพิ่ม RMF ทันที</li>
+        <li>ตรวจ RMF / Thai ESG ว่าลงครบตามสิทธิ์ลดหย่อน</li>
+        <li>ตรวจสัดส่วนสินทรัพย์ — rebalance ถ้าเบี่ยง > ±5%</li>
+        <li>เช็คสภาพคล่อง DR — ถ้า volume ต่ำลงพิจารณาย้ายไป FIF แทน</li>
+        <li>เพิ่ม DCA อย่างน้อย 5-10% ต่อปี</li>
+        <li>ตรวจกฎหมายภาษีใหม่ — Grace Period / foreign income remittance</li>
+        <li>ตรวจ W-8BEN (สำหรับ SCHD ที่ซื้อตรง) — renew ทุก 3 ปี</li>
+        <li>ตรวจ emergency fund — 3-6 เดือนค่าใช้จ่ายนอกพอร์ต</li>
+      </ul>
+    </div>
+
+    <div class="disclaimer">
+      <strong>⚠️ DISCLAIMER:</strong> เอกสารนี้เป็นข้อมูลเพื่อการศึกษาเท่านั้น ไม่ถือเป็นคำแนะนำการลงทุนจากผู้ได้รับอนุญาตจาก ก.ล.ต. การลงทุนมีความเสี่ยง ผลตอบแทนในอดีตไม่รับประกันอนาคต กฎหมายภาษีเปลี่ยนแปลงได้ DR อาจมีสภาพคล่องต่ำและ premium/discount จากหลักทรัพย์อ้างอิง ควรปรึกษาที่ปรึกษาภาษีและการเงินส่วนบุคคล ข้อมูล Dime! อาจเปลี่ยนแปลง ข้อมูล ณ มีนาคม 2026
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
